@@ -18,11 +18,7 @@ Then open http://127.0.0.1:4378.
 
 ## How it works
 
-```
- 1 Scan  ──▶  2 Measure  ──▶  3 You choose  ──▶  4 Trash
- walk the     git + du for     idle time, size    items are moved,
- folders      each repo        and risk chips     never deleted
-```
+<p align="center"><img src="docs/how-it-works.svg" alt="Animation: repo-audit scans folders, measures each repo, you choose, and the safe one is moved to the Trash" width="800"></p>
 
 **1. Finding repos.** The server walks the folders you start it with (your home folder by default), up to 5 levels deep. A folder that contains `.git` is a repo, and the walk does not go inside it. It skips `node_modules`, `Library`, `.cache`, `.cargo`, `.venv`, `dist`, `build` and similar, plus the Trash. Symlinks are not followed. Scanning is read-only.
 

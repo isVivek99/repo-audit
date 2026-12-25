@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 430" width="800" height="430" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">
+<title>How repo-audit works: scan, measure, choose, move to the Trash</title>
+<style>@keyframes c1{0%,-0.2%{opacity:0}1%,17%{opacity:1}18.2%,100%{opacity:0}}@keyframes c2{0%,16.8%{opacity:0}18%,38%{opacity:1}39.2%,100%{opacity:0}}@keyframes c3{0%,37.8%{opacity:0}39%,60%{opacity:1}61.2%,100%{opacity:0}}@keyframes c4{0%,59.8%{opacity:0}61%,94%{opacity:1}95.2%,100%{opacity:0}}@keyframes r0{0%,2.8%{opacity:0}4%,94%{opacity:1}95.2%,100%{opacity:0}}@keyframes r1{0%,5.8%{opacity:0}7%,94%{opacity:1}95.2%,100%{opacity:0}}@keyframes r2{0%,8.8%{opacity:0}10%,94%{opacity:1}95.2%,100%{opacity:0}}@keyframes r3{0%,11.8%{opacity:0}13%,94%{opacity:1}95.2%,100%{opacity:0}}@keyframes m0{0%,18.8%{opacity:0}20%,94%{opacity:1}95.2%,100%{opacity:0}}@keyframes m1{0%,21.8%{opacity:0}23%,94%{opacity:1}95.2%,100%{opacity:0}}@keyframes m2{0%,24.8%{opacity:0}26%,94%{opacity:1}95.2%,100%{opacity:0}}@keyframes m3{0%,27.8%{opacity:0}29%,94%{opacity:1}95.2%,100%{opacity:0}}@keyframes bar{0%,2%{transform:scaleX(0);opacity:0}3%{opacity:1;transform:scaleX(0)}16%{transform:scaleX(1);opacity:1}17.5%,100%{transform:scaleX(1);opacity:0}}@keyframes sel{0%,39.8%{opacity:0}41%,63%{opacity:1}64.2%,100%{opacity:0}}@keyframes tick{0%,42.8%{opacity:0}44%,63%{opacity:1}64.2%,100%{opacity:0}}@keyframes hint{0%,39.8%{opacity:0}41%,60%{opacity:1}61.2%,100%{opacity:0}}@keyframes fly{0%,62%{transform:translate(0,0);opacity:1}69%{transform:translate(120px,0);opacity:0}100%{transform:translate(120px,0);opacity:0}}@keyframes bin{0%,64%{transform:rotate(0)}67%{transform:rotate(-14deg)}70%{transform:rotate(0)}100%{transform:rotate(0)}}@keyframes done{0%,68.8%{opacity:0}70%,94%{opacity:1}95.2%,100%{opacity:0}}@keyframes binv{0%,58.8%{opacity:0}60%,94%{opacity:1}95.2%,100%{opacity:0}}@keyframes up1{0%,69%{transform:translateY(0)}76%,100%{transform:translateY(-50px)}}@keyframes up2{0%,69%{transform:translateY(0)}76%,100%{transform:translateY(-50px)}}@keyframes up3{0%,69%{transform:translateY(0)}76%,100%{transform:translateY(-50px)}}.c1{opacity:0;animation:c1 16s infinite}.c2{opacity:0;animation:c2 16s infinite}.c3{opacity:0;animation:c3 16s infinite}.c4{opacity:0;animation:c4 16s infinite}.r0{opacity:0;animation:r0 16s infinite}.r1{opacity:0;animation:r1 16s infinite}.r2{opacity:0;animation:r2 16s infinite}.r3{opacity:0;animation:r3 16s infinite}.m0{opacity:0;animation:m0 16s infinite}.m1{opacity:0;animation:m1 16s infinite}.m2{opacity:0;animation:m2 16s infinite}.m3{opacity:0;animation:m3 16s infinite}.bar{transform-box:fill-box;transform-origin:left;opacity:0;animation:bar 16s infinite}.sel{opacity:0;animation:sel 16s infinite}.tick{opacity:0;animation:tick 16s infinite}.hint{opacity:0;animation:hint 16s infinite}.fly{animation:fly 16s infinite}.lid{transform-box:fill-box;transform-origin:left bottom;animation:bin 16s infinite}.done{opacity:0;animation:done 16s infinite}.binv{opacity:0;animation:binv 16s infinite}.up1{animation:up1 16s infinite}.up2{animation:up2 16s infinite}.up3{animation:up3 16s infinite}</style>
+<rect width="800" height="430" rx="16" fill="#0d1117"/>
+<text x="32" y="44" fill="#e6edf3" font-size="20" font-weight="700">repo-audit</text>
+<text x="148" y="44" fill="#8b949e" font-size="14">find stale repos, move them to the Trash</text>
+<g class="c1"><text x="32" y="86" fill="#58a6ff" font-size="22" font-weight="700">1  Scan</text><text x="32" y="110" fill="#8b949e" font-size="14">Walk your folders and find every folder with a .git</text></g>
+<g class="c2"><text x="32" y="86" fill="#58a6ff" font-size="22" font-weight="700">2  Measure</text><text x="32" y="110" fill="#8b949e" font-size="14">Ask git and du: idle time, size, uncommitted, unpushed</text></g>
+<g class="c3"><text x="32" y="86" fill="#58a6ff" font-size="22" font-weight="700">3  You choose</text><text x="32" y="110" fill="#8b949e" font-size="14">Safe repos (pushed, clean, has a remote) are pre-marked</text></g>
+<g class="c4"><text x="32" y="86" fill="#58a6ff" font-size="22" font-weight="700">4  Trash</text><text x="32" y="110" fill="#8b949e" font-size="14">Moved to the Trash, never deleted. Undo, or empty it to free space</text></g>
+<rect x="32" y="120" width="736" height="3" rx="1.5" fill="#58a6ff" class="bar"/>
+<g fill="#6e7681" font-size="11" font-weight="600" letter-spacing="1"><text x="64" y="148">REPO</text><text x="330" y="148">IDLE</text><text x="440" y="148">SIZE</text><text x="540" y="148">STATUS</text></g>
+<g class="fly"><g class="r0">
+<rect x="32" y="156" width="736" height="40" rx="10" fill="#161b22"/>
+<g class="sel"><rect x="32" y="156" width="736" height="40" rx="10" fill="#0f2a1a" stroke="#3fb950" stroke-width="1.5"/></g>
+<rect x="44" y="168" width="14" height="14" rx="3.5" fill="none" stroke="#484f58" stroke-width="1.5"/>
+<g class="tick"><rect x="44" y="168" width="14" height="14" rx="3.5" fill="#3fb950"/><path d="M47.5 175 l3 3 l5 -6" fill="none" stroke="#0d1117" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="64" y="180" fill="#e6edf3" font-size="15" font-weight="600">old-app</text>
+<g class="m0"><text x="330" y="180" fill="#c9d1d9" font-size="14">412 days</text><text x="440" y="180" fill="#c9d1d9" font-size="14">1.2 GB</text>
+<rect x="540" y="165" width="120" height="22" rx="11" fill="#3fb950" fill-opacity=".18"/><text x="551" y="180" fill="#3fb950" font-size="12" font-weight="600">safe to remove</text></g>
+</g></g>
+<g class="up1"><g class="r1">
+<rect x="32" y="206" width="736" height="40" rx="10" fill="#161b22"/>
+<rect x="44" y="218" width="14" height="14" rx="3.5" fill="none" stroke="#484f58" stroke-width="1.5"/>
+<text x="64" y="230" fill="#e6edf3" font-size="15" font-weight="600">client-site</text>
+<g class="m1"><text x="330" y="230" fill="#c9d1d9" font-size="14">230 days</text><text x="440" y="230" fill="#c9d1d9" font-size="14">640 MB</text>
+<rect x="540" y="215" width="113" height="22" rx="11" fill="#d29922" fill-opacity=".18"/><text x="551" y="230" fill="#d29922" font-size="12" font-weight="600">3 uncommitted</text></g>
+</g></g>
+<g class="up2"><g class="r2">
+<rect x="32" y="256" width="736" height="40" rx="10" fill="#161b22"/>
+<rect x="44" y="268" width="14" height="14" rx="3.5" fill="none" stroke="#484f58" stroke-width="1.5"/>
+<text x="64" y="280" fill="#e6edf3" font-size="15" font-weight="600">notes</text>
+<g class="m2"><text x="330" y="280" fill="#c9d1d9" font-size="14">96 days</text><text x="440" y="280" fill="#c9d1d9" font-size="14">12 MB</text>
+<rect x="540" y="265" width="85" height="22" rx="11" fill="#d29922" fill-opacity=".18"/><text x="551" y="280" fill="#d29922" font-size="12" font-weight="600">no remote</text></g>
+</g></g>
+<g class="up3"><g class="r3">
+<rect x="32" y="306" width="736" height="40" rx="10" fill="#161b22"/>
+<rect x="44" y="318" width="14" height="14" rx="3.5" fill="none" stroke="#484f58" stroke-width="1.5"/>
+<text x="64" y="330" fill="#e6edf3" font-size="15" font-weight="600">api-server</text>
+<g class="m3"><text x="330" y="330" fill="#c9d1d9" font-size="14">2 days</text><text x="440" y="330" fill="#c9d1d9" font-size="14">88 MB</text>
+<rect x="540" y="315" width="64" height="22" rx="11" fill="#58a6ff" fill-opacity=".18"/><text x="551" y="330" fill="#58a6ff" font-size="12" font-weight="600">active</text></g>
+</g></g>
+<text class="hint" x="32" y="372" fill="#3fb950" font-size="14" font-weight="600">Pushed, clean, and has a remote, so a copy exists elsewhere</text>
+<g class="binv"><g transform="translate(690 330)"><rect x="4" y="12" width="40" height="40" rx="6" fill="#21262d" stroke="#484f58" stroke-width="1.5"/><path d="M14 22v22M24 22v22M34 22v22" stroke="#6e7681" stroke-width="2" stroke-linecap="round"/><g class="lid"><rect x="0" y="4" width="48" height="7" rx="3.5" fill="#484f58"/></g></g><text x="670" y="410" fill="#8b949e" font-size="12">Trash</text></g>
+<g class="done"><text x="32" y="372" fill="#e6edf3" font-size="16" font-weight="700">old-app moved to the Trash</text><text x="32" y="396" fill="#8b949e" font-size="14">1.2 GB comes back when you empty it. Nothing was deleted.</text></g>
+</svg>
