@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How repo-audit works</title>
+<style>
+:root{color-scheme:dark light;--bg:#0b0e15;--surface:#111620;--raised:#181e2b;--hover:#1c2332;--line:#222a3a;--line2:#303b52;--text:#e9edf5;--muted:#8a94a8;--accent:#6e9bff;--accent-bg:#13203d;--ok:#4fd1a0;--ok-bg:#0f2a21;--warn:#efb552;--warn-bg:#2a200c;--bad:#f27a7a;--bad-bg:#2d1416;--blue:#6e9bff;--r:14px;--shadow:0 16px 48px #000b}
+@media(prefers-color-scheme:light){:root{--bg:#f5f6f9;--surface:#fff;--raised:#f1f3f8;--hover:#eef1f7;--line:#e2e6ee;--line2:#cfd6e3;--text:#171c28;--muted:#667089;--accent:#2f5fe0;--accent-bg:#e8efff;--ok:#0e8f64;--ok-bg:#e3f6ee;--warn:#a96a00;--warn-bg:#fff2d9;--bad:#c93a3a;--bad-bg:#fdeaea;--blue:#2f5fe0;--shadow:0 16px 48px #1a233a30}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.65 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:820px;margin:0 auto;padding:40px 24px 80px}
+a{color:var(--accent)}h1{font-size:30px;letter-spacing:-.02em;margin:6px 0 8px}h2{font-size:19px;margin:44px 0 10px;letter-spacing:-.01em}
+.lead{color:var(--muted);font-size:16px;margin:0 0 8px}.back{font-size:13px;text-decoration:none}
+code{background:var(--raised);border:1px solid var(--line);border-radius:6px;padding:1px 6px;font:12.5px ui-monospace,SFMono-Regular,Menlo,monospace}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:12px 0}
+.card b{display:block;margin-bottom:2px}.card p{margin:0;color:var(--muted);font-size:14px}
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}
+.flow div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:13px;color:var(--muted)}
+.flow strong{display:block;color:var(--text);font-size:14px;margin-bottom:2px}.flow i{font-style:normal;color:var(--accent);font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:10px 0}th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.chip{display:inline-block;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:600}.ok{background:var(--ok-bg);color:var(--ok)}.warn{background:var(--warn-bg);color:var(--warn)}
+@media(max-width:700px){.flow{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="/">← Back to the app</a>
+<h1>How repo-audit works</h1>
+<p class="lead">A local page that finds what is taking disk space on your machine and moves it to the Trash. Plain Node, no AI, no network, no dependencies.</p>
+
+<div class="flow">
+  <div><strong><i>1</i> Scan</strong>Walks your folders for git repos, read-only.</div>
+  <div><strong><i>2</i> Measure</strong>Asks <code>git</code> and <code>du</code> about each one.</div>
+  <div><strong><i>3</i> You choose</strong>Rows show idle time, size and risk.</div>
+  <div><strong><i>4</i> Trash</strong>Selected items are moved, never deleted.</div>
+</div>
+
+<h2>1. Finding repos</h2>
+<p>The server walks the folders you start it with (your home folder by default), up to 5 levels deep. A folder that contains <code>.git</code> is a repo, and the walk does not go inside it. It skips folders that are never worth scanning: <code>node_modules</code>, <code>Library</code>, <code>.cache</code>, <code>.cargo</code>, <code>.venv</code>, <code>dist</code>, <code>build</code> and similar, plus the Trash itself. Symlinks are not followed.</p>
+
+<h2>2. What it measures</h2>
+<table>
+<tr><th>Column</th><th>Where it comes from</th></tr>
+<tr><td>Idle</td><td>The later of the last commit date (<code>git log</code>) and the newest file edit in the working tree (3 levels deep, ignoring <code>node_modules</code> and <code>.git</code>).</td></tr>
+<tr><td>Size, node_modules</td><td><code>du -sk</code> on the repo and on its <code>node_modules</code>.</td></tr>
+<tr><td>Uncommitted</td><td>Number of lines from <code>git status --porcelain</code>.</td></tr>
+<tr><td>Unpushed</td><td><code>git rev-list --count @{u}..HEAD</code>, the commits not on the upstream branch.</td></tr>
+<tr><td>No remote</td><td><code>git remote get-url origin</code> fails, so the only copy is on this disk.</td></tr>
+<tr><td>In a tool folder</td><td>The repo sits inside a dot-folder such as <code>~/.something/</code>, which usually means a tool installed it.</td></tr>
+</table>
+<p>A repo with <span class="chip ok">no uncommitted files</span>, <span class="chip ok">nothing unpushed</span> and a remote is marked <b>safe to remove</b>: a copy exists elsewhere. Anything else gets a <span class="chip warn">warning chip</span> and the Trash dialog asks you to confirm you accept losing that work.</p>
+
+<h2>3. Caches and skills</h2>
+<div class="card"><b>Caches</b><p>Known tool caches (uv, pip, npm, Yarn, pnpm, Hugging Face, Playwright, and Homebrew on macOS), listed only if the folder exists. Sizes are measured in the background because a big cache can take 20 seconds. uv is cleaned with its own <code>uv cache prune</code> or <code>uv cache clean</code>; the others are moved to the Trash. <b style="display:inline">Prune only removes entries no environment uses, so it often frees little; Clean all empties the cache.</b></p></div>
+<div class="card"><b>Skills</b><p>Folders in <code>~/.claude/skills</code>, <code>~/.codex/skills</code> and <code>~/.agents/skills</code>. If Claude Code session logs exist in <code>~/.claude/projects</code>, the server counts how many times each skill was called. Without those logs, usage shows as unknown rather than zero. A folder that another install links to cannot be removed until the links go.</p></div>
+
+<h2>4. What "remove" really does</h2>
+<p>Nothing is ever deleted with <code>rm</code>. Each item is renamed into the Trash: <code>~/.Trash</code> on macOS, and the freedesktop Trash (<code>~/.local/share/Trash</code>, with a <code>.trashinfo</code> record) on Linux, so your file manager can restore it. Items are moved one at a time, and each row leaves the page as soon as its move succeeds. <b>The disk space comes back only after you empty the Trash.</b> The Undo button works until you stop the server; after that, restore from the Trash yourself. If the Trash is on a different disk than the folder, the move is refused and reported.</p>
+
+<h2>5. Safety checks</h2>
+<div class="card"><b>Local only</b><p>The server listens on <code>127.0.0.1</code> and rejects any other Host header, which blocks DNS-rebinding attacks.</p></div>
+<div class="card"><b>Per-run token</b><p>A random token is created at startup and must accompany every request, so another website cannot trigger a delete.</p></div>
+<div class="card"><b>Allowlist</b><p>Only paths from the latest scan can be trashed. Any other path is refused, and the tool will not trash the repo it is running from.</p></div>
+<div class="card"><b>Read-only scan</b><p>Scanning only runs <code>git log</code>, <code>status</code>, <code>rev-list</code>, <code>remote</code>, <code>rev-parse</code> and <code>du</code>. Nothing is written until you confirm a removal.</p></div>
+
+<h2>What it does not do</h2>
+<p>It does not use AI, make network requests or send data anywhere. It does not detect whether a repo is "important": idle time and the risk chips are signals, and the decision is yours. It does not run on Windows.</p>
+</main>
+</body>
+</html>

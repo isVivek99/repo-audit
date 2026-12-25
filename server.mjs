@@ -270,6 +270,7 @@ http.createServer(async (req, res) => {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
     return res.end(readFileSync(join(here, 'ui.html'), 'utf8').replace('__TOKEN__', TOKEN));
   }
+  if (req.method === 'GET' && url.pathname === '/how-it-works') { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); return res.end(readFileSync(join(here, 'how-it-works.html'))); }
   if (req.headers['x-token'] !== TOKEN) return json(res, 401, { error: 'bad token' });
   if (req.method === 'GET' && url.pathname === '/api/repos') return json(res, 200, { repos: url.searchParams.has('rescan') || !repos.size ? await scan() : [...repos.values()], now: Date.now() / 1000 });
   if (req.method === 'POST' && url.pathname === '/api/trash') { const b = await body(req); return json(res, 200, act(b.paths || [], b.what === 'node_modules' ? 'node_modules' : 'repo')); }

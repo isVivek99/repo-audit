@@ -16,6 +16,14 @@ PORT=5000 node server.mjs  # change the port (default 4378)
 
 Then open http://127.0.0.1:4378.
 
+## How it works
+1. **Scan:** walks your folders (5 levels deep, skipping `node_modules`, caches and build folders) and treats any folder with a `.git` as a repo. Read-only.
+2. **Measure:** asks `git` for the last commit, uncommitted files, unpushed commits and remote, and `du` for sizes. Idle time is the later of the last commit and the newest file edit.
+3. **You choose:** each row shows idle time, size and risk chips. A repo with nothing uncommitted, nothing unpushed and a remote is marked safe to remove.
+4. **Trash:** removal moves items to the Trash one at a time, never `rm`. Space comes back when you empty the Trash.
+
+The full explanation, including where each number comes from and every safety check, is in [how-it-works.html](how-it-works.html). Run the app and open it from the **How it works** button, or open the file in your browser.
+
 ## What it shows
 - **Repos:** how long each has been idle (later of last commit and last file edit), its size, its `node_modules` size, and risk chips: uncommitted files, unpushed commits, no remote, or living inside a dot-folder (`~/.something/`). A repo with none of those is marked safe to remove.
 - **Caches:** uv, pip, npm, Yarn, pnpm, Hugging Face, Playwright (and Homebrew on macOS), listed only if they exist.
