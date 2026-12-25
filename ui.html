@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Disk cleanup</title>
+<style>
+:root{color-scheme:dark light;--bg:#0b0e15;--surface:#111620;--raised:#181e2b;--hover:#1c2332;--line:#222a3a;--line2:#303b52;--text:#e9edf5;--muted:#8a94a8;--accent:#6e9bff;--accent-bg:#13203d;--ok:#4fd1a0;--ok-bg:#0f2a21;--warn:#efb552;--warn-bg:#2a200c;--bad:#f27a7a;--bad-bg:#2d1416;--blue:#6e9bff;--r:14px;--shadow:0 16px 48px #000b}
+@media(prefers-color-scheme:light){:root{--bg:#f5f6f9;--surface:#fff;--raised:#f1f3f8;--hover:#eef1f7;--line:#e2e6ee;--line2:#cfd6e3;--text:#171c28;--muted:#667089;--accent:#2f5fe0;--accent-bg:#e8efff;--ok:#0e8f64;--ok-bg:#e3f6ee;--warn:#a96a00;--warn-bg:#fff2d9;--bad:#c93a3a;--bad-bg:#fdeaea;--blue:#2f5fe0;--shadow:0 16px 48px #1a233a30}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:1120px;margin:0 auto;padding:32px 24px 140px}
+button{font:inherit;color:var(--text);background:var(--raised);border:1px solid var(--line);border-radius:9px;padding:7px 13px;cursor:pointer;transition:background .12s,border-color .12s,transform .06s}
+button:hover:not(:disabled){background:var(--hover);border-color:var(--line2)}button:active:not(:disabled){transform:scale(.97)}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.danger{color:var(--bad);background:var(--bad-bg);border-color:transparent}.danger:hover:not(:disabled){background:var(--bad-bg);border-color:var(--bad)}
+.primary{background:var(--accent);border-color:var(--accent);color:#fff}.primary:hover:not(:disabled){background:var(--accent);filter:brightness(1.1)}
+.ghost{background:transparent;border-color:transparent;color:var(--muted)}.ghost:hover:not(:disabled){background:var(--hover);color:var(--text)}
+.sm{padding:3px 9px;font-size:12px;border-radius:7px}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:22px}
+h1{margin:0;font-size:22px;letter-spacing:-.015em}.meta{color:var(--muted);font-size:12.5px;margin-top:2px}
+.spin{display:inline-block;width:12px;height:12px;border:2px solid var(--line2);border-top-color:var(--accent);border-radius:50%;animation:s .7s linear infinite;vertical-align:-2px;margin-right:6px}@keyframes s{to{transform:rotate(360deg)}}
+
+/* hero */
+.hero{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:24px 26px}
+.hero-top{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap}
+.hero small{color:var(--muted);text-transform:uppercase;letter-spacing:.07em;font-size:11.5px;font-weight:600}
+.hero .big{font-size:44px;font-weight:700;letter-spacing:-.03em;line-height:1.1;font-variant-numeric:tabular-nums}
+.stack{display:flex;height:10px;border-radius:99px;overflow:hidden;background:var(--raised);margin:18px 0 14px;gap:2px}
+.stack i{display:block;height:100%;transition:width .4s cubic-bezier(.2,.8,.2,1);min-width:0}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.leg{display:flex;gap:10px;align-items:flex-start;text-align:left;background:transparent;border:1px solid var(--line);border-radius:11px;padding:10px 12px}
+.leg:hover{border-color:var(--line2)}
+.leg .dot{width:9px;height:9px;border-radius:50%;margin-top:6px;flex:none}
+.leg b{font-size:16px;font-variant-numeric:tabular-nums}.leg span{color:var(--muted);font-size:12.5px}
+
+/* tabs */
+.tabs{display:flex;gap:4px;margin:26px 0 14px;border-bottom:1px solid var(--line)}
+.tab{background:none;border:0;border-bottom:2px solid transparent;border-radius:0;padding:10px 14px;color:var(--muted);font-weight:600;margin-bottom:-1px}
+.tab:hover:not(:disabled){background:none;color:var(--text)}.tab[aria-selected=true]{color:var(--text);border-color:var(--accent)}
+.tab em{font-style:normal;font-weight:500;background:var(--raised);border-radius:99px;padding:0 8px;margin-left:6px;font-size:12px;color:var(--muted)}
+
+/* toolbar */
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.search{position:relative;flex:1;min-width:200px}
+.search input{width:100%;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:8px 36px 8px 12px;font:inherit}
+.search kbd{position:absolute;right:9px;top:50%;transform:translateY(-50%);font:11px ui-monospace,monospace;color:var(--muted);border:1px solid var(--line2);border-radius:5px;padding:0 5px}
+.seg{display:inline-flex;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:3px}
+.seg button{border:0;background:transparent;padding:4px 11px;border-radius:7px;color:var(--muted)}.seg button[aria-pressed=true]{background:var(--raised);color:var(--text)}
+.toggle{display:inline-flex;gap:7px;align-items:center;color:var(--muted);cursor:pointer;user-select:none}
+input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px;margin:0;cursor:pointer}
+
+/* table */
+.table{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.cols{display:grid;grid-template-columns:22px minmax(0,1fr) 120px 120px 150px 74px;gap:14px;align-items:center;padding:0 16px}
+.thead{height:38px;color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;font-weight:600;border-bottom:1px solid var(--line);background:var(--raised)}
+.thead button{all:unset;cursor:pointer}.thead button:hover,.thead .on{color:var(--text)}
+.scols{grid-template-columns:4px minmax(0,1fr) 80px 90px 190px 74px}
+.row{padding-top:11px;padding-bottom:11px;border-bottom:1px solid var(--line);transition:background .12s}
+.row:last-child{border:0}.row:hover{background:var(--hover)}.row.sel{background:var(--accent-bg)}
+.nm1{display:flex;gap:8px;align-items:center;min-width:0}.name{font-weight:600;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sub{color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip{font-size:11px;padding:0 8px;border-radius:99px;white-space:nowrap;line-height:19px;font-weight:500;flex:none}
+.chip.ok{color:var(--ok);background:var(--ok-bg)}.chip.warn{color:var(--warn);background:var(--warn-bg)}.chip.bad{color:var(--bad);background:var(--bad-bg)}.chip.info{color:var(--accent);background:var(--accent-bg)}
+.num{font-variant-numeric:tabular-nums}.num b{font-weight:600}.num small{color:var(--muted)}
+.mini{height:3px;background:var(--line);border-radius:3px;margin-top:5px;overflow:hidden}.mini i{display:block;height:100%;border-radius:3px}
+.empty{padding:56px 20px;text-align:center;color:var(--muted)}.empty b{display:block;color:var(--text);font-size:15px;margin-bottom:4px}
+.skel{height:56px;margin:0 16px;border-bottom:1px solid var(--line);background:linear-gradient(90deg,transparent,var(--hover),transparent);background-size:200% 100%;animation:sh 1.3s infinite}@keyframes sh{from{background-position:200% 0}to{background-position:-200% 0}}
+
+/* caches */
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px;display:flex;flex-direction:column;gap:6px}
+.card .top{display:flex;justify-content:space-between;gap:10px;align-items:center}.card .size{font-size:26px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.card .btns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+
+/* dock, dialog, toast */
+.dock{position:fixed;left:50%;bottom:22px;transform:translate(-50%,150%);display:flex;gap:14px;align-items:center;background:var(--surface);border:1px solid var(--line2);border-radius:14px;padding:9px 10px 9px 18px;box-shadow:var(--shadow);transition:transform .25s cubic-bezier(.2,.8,.2,1);z-index:5}.dock.on{transform:translate(-50%,0)}
+dialog{background:var(--surface);color:var(--text);border:1px solid var(--line2);border-radius:18px;padding:0;width:min(580px,92vw);box-shadow:var(--shadow)}dialog::backdrop{background:#0008;backdrop-filter:blur(4px)}
+dialog .hd{padding:22px 24px 6px}dialog h2{margin:0;font-size:18px}dialog .hd p{color:var(--muted);margin:6px 0 0}
+dialog ul{list-style:none;margin:14px 24px;padding:0;max-height:250px;overflow:auto;border:1px solid var(--line);border-radius:11px}
+dialog li{padding:9px 12px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;align-items:center}dialog li:last-child{border:0}
+dialog .ft{display:flex;align-items:center;gap:10px;padding:6px 24px 22px;flex-wrap:wrap}
+.ack{display:flex;gap:8px;align-items:center;color:var(--warn);font-size:13px;flex:1 1 100%;margin-bottom:6px}
+.toast{position:fixed;right:22px;bottom:22px;background:var(--surface);border:1px solid var(--line2);border-radius:12px;padding:11px 12px 11px 16px;display:none;gap:12px;align-items:center;box-shadow:var(--shadow);max-width:440px;z-index:6}.toast.on{display:flex}
+[hidden]{display:none!important}
+@media(max-width:860px){.scols{grid-template-columns:4px minmax(0,1fr) 74px}.cols{grid-template-columns:22px minmax(0,1fr) 74px}.cols>.hide-s{display:none}.hero .big{font-size:34px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div><h1>Disk cleanup</h1><div class="meta" id="meta">Scanning…</div></div>
+    <button id="rescan"><span id="rescan-t">Rescan</span></button>
+  </header>
+
+  <section class="hero" aria-label="Reclaimable space">
+    <div class="hero-top">
+      <div><small>You can free up to</small><div class="big" id="total">–</div></div>
+      <button class="primary" id="quick" disabled>Select safe &amp; idle repos</button>
+    </div>
+    <div class="stack" id="stack" role="img" aria-label="Breakdown of reclaimable space"></div>
+    <div class="legend" id="legend"></div>
+  </section>
+
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="tab-repos" aria-selected="true">Repos<em id="n-repos">–</em></button>
+    <button class="tab" role="tab" id="tab-caches" aria-selected="false">Caches<em id="n-caches">–</em></button>
+    <button class="tab" role="tab" id="tab-skills" aria-selected="false">Skills<em id="n-skills">–</em></button>
+  </div>
+
+  <section id="p-repos">
+    <div class="tools">
+      <div class="search"><input type="search" id="q" placeholder="Search repos" aria-label="Search repos"><kbd>/</kbd></div>
+      <div class="seg" id="age" role="group" aria-label="Idle filter">
+        <button data-v="0" aria-pressed="false">All</button><button data-v="30" aria-pressed="false">30d+</button><button data-v="90" aria-pressed="true">90d+</button><button data-v="180" aria-pressed="false">180d+</button>
+      </div>
+      <label class="toggle"><input type="checkbox" id="safe"> Safe only</label>
+    </div>
+    <div class="table">
+      <div class="cols thead">
+        <input type="checkbox" id="all" aria-label="Select all visible">
+        <button data-k="name" id="h-name">Repo</button>
+        <button data-k="idle" class="hide-s" id="h-idle">Idle</button>
+        <button data-k="mb" class="hide-s" id="h-mb">Size</button>
+        <button data-k="nmMb" class="hide-s" id="h-nmMb">node_modules</button>
+        <span></span>
+      </div>
+      <div id="rows"></div>
+    </div>
+  </section>
+
+  <section id="p-skills" hidden>
+    <p class="meta" style="margin:0 0 12px">Uses are counted from Claude Code session logs (~/.claude/projects) when they exist. Other tools keep no usage log, so a skill used only there can show 0. Without those logs usage is shown as unknown. Removing moves the folder to the Trash and can be undone.</p>
+    <div class="tools">
+      <div class="search"><input type="search" id="sq" placeholder="Search skills" aria-label="Search skills"></div>
+      <div class="seg" id="sapp" role="group" aria-label="Installed in">
+        <button data-v="" aria-pressed="true">All</button><button data-v="Claude" aria-pressed="false">Claude</button><button data-v="Codex" aria-pressed="false">Codex</button><button data-v="Shared" aria-pressed="false">Shared</button>
+      </div>
+      <label class="toggle"><input type="checkbox" id="unused"> Only never used</label>
+    </div>
+    <div class="table">
+      <div class="cols scols thead"><span></span><button data-k="name" id="sh-name">Skill</button><button data-k="uses" class="hide-s" id="sh-uses">Uses</button><button data-k="mb" class="hide-s" id="sh-mb">Size</button><span class="hide-s">Installed in</span><span></span></div>
+      <div id="srows"></div>
+    </div>
+  </section>
+
+  <section id="p-caches" hidden>
+    <p class="meta" style="margin:0 0 12px">Caches are rebuilt automatically when a tool needs them, so removing them is safe. They only cost time and bandwidth to re-download.</p>
+    <div class="cgrid" id="cgrid"></div>
+  </section>
+</main>
+
+<div class="dock" id="dock"><span id="dock-t"></span><button class="ghost" id="clear">Clear</button><button class="danger" id="trash">Move to Trash</button></div>
+<div class="toast" id="toast"><span id="toast-t"></span><button id="undo">Undo</button><button class="ghost" id="toast-x" aria-label="Dismiss">✕</button></div>
+
+<dialog id="dlg">
+  <div class="hd"><h2 id="dlg-h"></h2><p id="dlg-p"></p></div>
+  <ul id="dlg-l"></ul>
+  <div id="dlg-pb" style="display:none;height:4px;background:var(--line)"><i style="display:block;height:100%;width:0;background:var(--accent);transition:width .3s"></i></div>
+  <div class="ft">
+    <label class="ack" id="ack-w"><input type="checkbox" id="ack"> Some of these have unsaved work. I understand.</label>
+    <span style="flex:1"></span><button id="dlg-c" class="ghost">Cancel</button><button id="dlg-ok" class="danger"></button>
+  </div>
+</dialog>
+
+<script>
+const TOKEN='__TOKEN__';
+const $=id=>document.getElementById(id);
+const api=(p,o={})=>fetch(p,{...o,headers:{'x-token':TOKEN,'content-type':'application/json'},body:o.body&&JSON.stringify(o.body)}).then(r=>r.json());
+const h=(t,a={},...k)=>{const e=document.createElement(t);for(const[x,v]of Object.entries(a))x==='class'?e.className=v:x.startsWith('on')?e[x]=v:e.setAttribute(x,v);k.flat().forEach(c=>e.append(c));return e};
+const mb=n=>n>=1024?(n/1024).toFixed(n>=10240?0:1)+' GB':n<1?'<1 MB':Math.round(n)+' MB';
+const risks=r=>[r.dirty&&['warn',r.dirty+' uncommitted'],r.ahead&&['warn',r.ahead+' unpushed'],!r.remote&&['bad','no remote'],r.managed&&['info','in a tool folder']].filter(Boolean);
+const safe=r=>!r.dirty&&!r.ahead&&r.remote&&!r.managed&&!r.self;
+const idleCol=d=>d>180?'var(--bad)':d>30?'var(--warn)':'var(--ok)';
+const ago=t=>{const s=(Date.now()-t)/1000;return s<45?'just now':Math.round(s/60)+' min ago'};
+
+let data=[],caches=[],skills=[],sApp='',sKey='uses',sDir=1,age=90,sel=new Set(),lastTrashed=[],sortKey='idle',sortDir=-1,lastIdx=-1,scannedAt=0,shown=[];
+
+/* ---------- loading ---------- */
+async function load(rescan){
+  $('rescan').disabled=true;$('rescan-t').replaceChildren(h('span',{class:'spin'}),'Scanning…');
+  $('rows').replaceChildren(...[1,2,3,4,5].map(()=>h('div',{class:'skel'})));
+  const {repos,now}=await api('/api/repos'+(rescan?'?rescan=1':''));
+  repos.forEach(r=>r.idle=Math.max(0,Math.floor((now-Math.max(r.commit,r.touched))/86400)));
+  data=repos;scannedAt=Date.now();sel=new Set([...sel].filter(p=>data.some(r=>r.abs===p)));
+  $('rescan').disabled=false;$('rescan-t').textContent='Rescan';draw();
+}
+async function loadCaches(refresh){
+  caches=await api('/api/caches'+(refresh?'?refresh=1':''));drawCaches();summary();
+  caches.filter(c=>c.mb==null).forEach(c=>api('/api/cache-size',{method:'POST',body:{id:c.id}}).then(r=>{c.mb=r.mb;drawCaches();summary()}));
+}
+
+/* ---------- summary ---------- */
+function summary(){
+  const safeIdle=data.filter(r=>r.idle>90&&safe(r)),ids=new Set(safeIdle.map(r=>r.abs));
+  const nmRepos=data.filter(r=>r.nmMb&&!ids.has(r.abs));
+  const parts=[
+    {c:'var(--ok)',v:safeIdle.reduce((s,r)=>s+r.mb,0),t:'Unused repos',s:safeIdle.length+' safe to trash',go:()=>{setTab('repos');$('safe').checked=true;setAge(90)}},
+    {c:'var(--blue)',v:nmRepos.reduce((s,r)=>s+r.nmMb,0),t:'node_modules',s:nmRepos.length+' repos, reinstallable',go:()=>{setTab('repos');$('safe').checked=false;sortKey='nmMb';sortDir=-1;setAge(0)}},
+    {c:'var(--warn)',v:caches.reduce((s,c)=>s+(c.mb||0),0),t:'Caches',s:caches.some(c=>c.mb==null)?'measuring…':caches.length+' caches, rebuilt on demand',go:()=>setTab('caches')},
+  ];
+  const total=parts.reduce((s,p)=>s+p.v,0);
+  $('total').textContent=total?mb(total):'–';
+  $('stack').replaceChildren(...parts.map(p=>h('i',{style:`width:${total?p.v/total*100:0}%;background:${p.c}`,title:p.t+' · '+mb(p.v)})));
+  $('legend').replaceChildren(...parts.map(p=>h('button',{class:'leg',onclick:p.go},h('span',{class:'dot',style:'background:'+p.c}),h('div',{},h('b',{},mb(p.v)+' '),h('span',{},p.t+' · '+p.s)))));
+  $('quick').disabled=!safeIdle.length;
+  $('n-repos').textContent=data.length;$('n-caches').textContent=caches.length||'–';
+  $('meta').textContent=data.length?`${data.length} repos found in ~ · scanned ${ago(scannedAt)}`:'Scanning…';
+}
+
+/* ---------- repos ---------- */
+function visible(){
+  const q=$('q').value.toLowerCase();
+  return data.filter(r=>r.idle>=age&&r.path.toLowerCase().includes(q)&&(!$('safe').checked||safe(r)))
+    .sort((a,b)=>sortKey==='name'?a.name.localeCompare(b.name)*-sortDir:(a[sortKey]-b[sortKey])*sortDir);
+}
+function draw(){
+  summary();shown=visible();
+  const maxMb=Math.max(1,...shown.map(r=>r.mb));
+  $('rows').replaceChildren(...(shown.length?shown.map((r,i)=>row(r,i,maxMb)):[h('div',{class:'empty'},h('b',{},'Nothing matches'),'Try a lower idle threshold, or turn off “Safe only”.')]));
+  const names={name:'Repo',idle:'Idle',mb:'Size',nmMb:'node_modules'};
+  Object.keys(names).forEach(k=>{const b=$('h-'+k);b.classList.toggle('on',k===sortKey);b.textContent=names[k]+(k===sortKey?(sortDir<0?' ↓':' ↑'):'')});
+  const picked=data.filter(r=>sel.has(r.abs));
+  $('dock').classList.toggle('on',picked.length>0&&!$('p-repos').hidden);
+  $('dock-t').textContent=picked.length+' selected · '+mb(picked.reduce((s,r)=>s+r.mb,0));
+  $('all').checked=shown.length>0&&shown.every(r=>sel.has(r.abs));
+  $('all').indeterminate=!$('all').checked&&shown.some(r=>sel.has(r.abs));
+}
+function row(r,i,maxMb){
+  const chips=risks(r).map(([c,t])=>h('span',{class:'chip '+c},t));
+  if(safe(r))chips.unshift(h('span',{class:'chip ok'},'safe to remove'));
+  return h('div',{class:'cols row'+(sel.has(r.abs)?' sel':''),onclick:e=>{if(!e.target.closest('button,input'))toggle(r,i,e.shiftKey)}},
+    h('input',{type:'checkbox','aria-label':'Select '+r.name,...(sel.has(r.abs)?{checked:''}:{}),onclick:e=>{e.stopPropagation();toggle(r,i,e.shiftKey,e.target.checked)}}),
+    h('div',{style:'min-width:0'},h('div',{class:'nm1'},h('span',{class:'name'},r.name),...chips),h('div',{class:'sub',title:r.path},r.path+' · '+(r.msg||'no commits'))),
+    h('div',{class:'num hide-s'},h('b',{style:'color:'+idleCol(r.idle)},r.idle+'d'),h('small',{},' idle'),h('div',{class:'mini'},h('i',{style:`width:${Math.min(100,r.idle/3.65)}%;background:${idleCol(r.idle)}`}))),
+    h('div',{class:'num hide-s'},h('b',{},mb(r.mb)),h('div',{class:'mini'},h('i',{style:`width:${r.mb/maxMb*100}%;background:var(--muted)`}))),
+    h('div',{class:'num hide-s'},...(r.nmMb?[h('b',{},mb(r.nmMb)+' '),h('button',{class:'sm',title:'Move node_modules to Trash',onclick:()=>askTrash([r],'node_modules')},'Clear')]:[h('small',{},'–')])),
+    h('button',{class:'danger',...(r.self?{disabled:'',title:'This tool lives in this repo'}:{}),onclick:()=>askTrash([r],'repo')},'Trash'));
+}
+function toggle(r,i,shift,force){
+  const on=force!==undefined?force:!sel.has(r.abs);
+  if(shift&&lastIdx>=0)shown.slice(Math.min(lastIdx,i),Math.max(lastIdx,i)+1).forEach(x=>on?sel.add(x.abs):sel.delete(x.abs));
+  else on?sel.add(r.abs):sel.delete(r.abs);
+  lastIdx=i;draw();
+}
+function setAge(v){age=v;[...$('age').children].forEach(x=>x.setAttribute('aria-pressed',+x.dataset.v===v));draw()}
+function sortBy(k){sortDir=sortKey===k?-sortDir:-1;sortKey=k;draw()}
+function setTab(t){if(t==='skills'&&!skills.length)loadSkills();['repos','caches','skills'].forEach(x=>{$('p-'+x).hidden=x!==t;$('tab-'+x).setAttribute('aria-selected',x===t)});draw()}
+
+/* ---------- skills ---------- */
+async function loadSkills(){
+  $('srows').replaceChildren(...[1,2,3,4,5].map(()=>h('div',{class:'skel'})));
+  skills=await api('/api/skills');skills.forEach(x=>x.mb=x.installs.reduce((a,i)=>a+i.mb,0));
+  $('n-skills').textContent=skills.length;drawSkills();
+}
+function drawSkills(){
+  const q=$('sq').value.toLowerCase();
+  const rows=skills.filter(x=>(!sApp||x.installs.some(i=>i.app===sApp))&&(!$('unused').checked||x.uses===0)&&(x.name+' '+x.desc).toLowerCase().includes(q))
+    .sort((a,b)=>sKey==='name'?a.name.localeCompare(b.name)*sDir:(a[sKey]-b[sKey])*sDir||a.name.localeCompare(b.name));
+  const names={name:'Skill',uses:'Uses',mb:'Size'};
+  Object.keys(names).forEach(k=>{const b=$('sh-'+k);b.classList.toggle('on',k===sKey);b.textContent=names[k]+(k===sKey?(sDir<0?' ↓':' ↑'):'')});
+  $('srows').replaceChildren(...(rows.length?rows.map(skillRow):[h('div',{class:'empty'},h('b',{},'No skills match'),'Clear the search or filters to see everything.')]));
+}
+function skillRow(x){
+  const free=x.installs.some(i=>!i.protected);
+  return h('div',{class:'cols scols row'},h('span'),
+    h('div',{style:'min-width:0'},h('div',{class:'nm1'},h('span',{class:'name'},x.name),x.uses===null?h('span',{class:'chip'},'usage unknown'):x.uses?h('span',{class:'chip ok'},'used '+x.uses+'×'):h('span',{class:'chip warn'},'never used')),h('div',{class:'sub',title:x.desc},x.desc||'No description')),
+    h('div',{class:'num hide-s'},h('b',{},x.uses===null?'–':x.uses)),
+    h('div',{class:'num hide-s'},h('b',{},x.mb<0.1?'–':mb(x.mb))),
+    h('div',{class:'hide-s',style:'display:flex;gap:5px;flex-wrap:wrap'},...x.installs.map(i=>h('span',{class:'chip '+(i.link?'info':'ok'),title:i.path+(i.target?' → '+i.target:'')},i.app+(i.link?' link':'')))),
+    h('button',{class:'danger',...(free?{}:{disabled:''}),onclick:()=>askSkill(x)},'Remove'));
+}
+function askSkill(x){
+  const boxes=x.installs.map(i=>{const c=h('input',{type:'checkbox',...(i.protected?{disabled:''}:{checked:''})});return {i,c}});
+  openDlg({
+    title:`Remove ${x.name}?`,
+    text:`Choose which installs to move to Trash. ${x.uses===null?'':x.uses?`Used ${x.uses}× in Claude. `:'Never used in Claude logs. '}Undo is available right after.`,
+    items:boxes.map(({i,c})=>h('li',{},h('label',{style:'display:flex;gap:10px;align-items:center;min-width:0'},c,h('div',{style:'min-width:0'},h('div',{class:'name'},i.app+(i.link?' link':' folder')),h('div',{class:'sub'},i.path+(i.target?' → '+i.target:'')+(i.protected?' · other installs link here, remove them first':'')))),h('b',{},i.link?'link':mb(i.mb)))),
+    ack:false,ok:'Move to Trash',
+    onOk:async(prog)=>{
+      const apps=boxes.filter(b=>b.c.checked).map(b=>b.i.app);
+      if(!apps.length){toast('Nothing selected.',0);return}
+      const ok=[],bad=[];let n=0;prog.pct(0,apps.length);
+      for(let k=0;k<boxes.length;k++){
+        if(!boxes[k].c.checked)continue;const app=boxes[k].i.app;prog.st(k,'run');
+        let r;try{r=(await api('/api/skill-trash',{method:'POST',body:{name:x.name,apps:[app]}}))[0]}catch(e){r={error:String(e.message||e)}}
+        if(r&&r.trashed){ok.push(r);prog.st(k,'ok');x.installs=x.installs.filter(i=>i.app!==app);x.mb=x.installs.reduce((a,i)=>a+i.mb,0);if(!x.installs.length)skills=skills.filter(y=>y!==x);$('n-skills').textContent=skills.length;drawSkills()}
+        else{bad.push(r||{error:'Failed'});prog.st(k,'err',(r&&r.error)||'Failed')}
+        prog.pct(++n,apps.length);
+      }
+      lastTrashed=ok.map(r=>r.trashed);
+      skills=await api('/api/skills');skills.forEach(y=>y.mb=y.installs.reduce((a,i)=>a+i.mb,0));$('n-skills').textContent=skills.length;drawSkills();
+      toast(ok.length?`Moved ${ok.length} install${ok.length>1?'s':''} of ${x.name} to Trash${bad.length?` · ${bad.length} failed: ${bad[0].error}`:''}`:bad[0]?.error||'Nothing changed',ok.length);
+    }});
+}
+
+/* ---------- caches ---------- */
+function drawCaches(){
+  const max=Math.max(1,...caches.map(c=>c.mb||0));
+  $('cgrid').replaceChildren(...caches.map(c=>{
+    const btn=(l,m,cls)=>h('button',{class:cls||'',onclick:()=>cacheConfirm(c,m)},l);
+    return h('div',{class:'card'},
+      h('div',{class:'top'},h('span',{class:'name'},c.label),c.id==='uv'?h('span',{class:'chip ok'},'Clean all frees space'):''),
+      c.mb==null?h('div',{class:'size'},h('span',{class:'spin'}),h('span',{style:'font-size:14px;color:var(--muted);font-weight:500'},'Measuring…')):h('div',{class:'size'},mb(c.mb)),
+      h('div',{class:'mini'},h('i',{style:`width:${(c.mb||0)/max*100}%;background:var(--warn)`})),
+      h('div',{class:'sub',style:'white-space:normal;margin-top:4px'},c.note),c.result?h('div',{class:'sub',style:'white-space:normal;margin-top:6px;color:var(--warn);font-weight:600'},c.result):'',h('div',{class:'sub'},c.path),
+      h('div',{class:'btns'},...(c.id==='uv'?[btn('Clean all'+(c.mb?' · free '+mb(c.mb):''),'clean','danger'),btn('Prune unused (usually frees little)','prune','')]:[btn('Move to Trash','trash','danger')])));
+  }));
+}
+
+/* ---------- dialogs ---------- */
+function openDlg({title,text,items,ack,ok,onOk}){
+  $('dlg-h').textContent=title;$('dlg-p').textContent=text;$('dlg-l').replaceChildren(...items);
+  $('ack-w').style.display=ack?'flex':'none';$('ack').checked=false;
+  $('dlg-ok').textContent=ok;$('dlg-ok').disabled=ack;$('ack').onchange=()=>$('dlg-ok').disabled=!$('ack').checked;
+  const pb=$('dlg-pb'),bar=pb.firstElementChild;pb.style.display='none';bar.style.width='0';$('dlg-c').disabled=false;
+  const prog={used:false,
+    st(i,state,msg){this.used=true;const li=$('dlg-l').children[i];if(!li)return;let e=li.querySelector('.st');if(!e){e=h('span',{class:'st',style:'font-weight:600;white-space:nowrap'});li.appendChild(e)}
+      e.replaceChildren(...(state==='run'?[h('span',{class:'spin'}),'Moving…']:state==='ok'?['✓ Done']:['✗ '+(msg||'Failed')]));e.style.color=state==='ok'?'#1a7f37':state==='err'?'#cf222e':'var(--muted)'},
+    pct(done,total){pb.style.display='block';bar.style.width=(total?done/total*100:0)+'%'}};
+  $('dlg-ok').onclick=async()=>{$('dlg-ok').disabled=true;$('dlg-c').disabled=true;$('dlg-ok').replaceChildren(h('span',{class:'spin'}),'Working…');
+    try{await onOk(prog)}finally{if(prog.used)await new Promise(r=>setTimeout(r,800));$('dlg').close()}};
+  $('dlg').showModal();
+}
+function askTrash(items,what){
+  const nm=what==='node_modules',total=items.reduce((s,r)=>s+(nm?r.nmMb:r.mb),0),label=items.length>1?items.length+' repos':items[0].name;
+  openDlg({
+    title:nm?`Clear node_modules in ${label}?`:`Move ${label} to Trash?`,
+    text:`Frees ${mb(total)} once the Trash is emptied. `+(nm?'Reinstall with your package manager when needed.':'Restore from the Trash, or use Undo right after.'),
+    items:items.map(r=>h('li',{},h('div',{style:'min-width:0'},h('div',{class:'name'},r.name),h('div',{class:'sub'},r.path)),h('div',{style:'display:flex;gap:6px;align-items:center'},...(nm?[h('b',{},mb(r.nmMb))]:risks(r).map(([c,t])=>h('span',{class:'chip '+c},t)))))),
+    ack:!nm&&items.some(r=>!safe(r)),ok:nm?'Clear node_modules':'Move to Trash',
+    onOk:async(prog)=>{
+      const ok=[],bad=[];prog.pct(0,items.length);
+      for(let i=0;i<items.length;i++){
+        prog.st(i,'run');
+        let x;try{x=(await api('/api/trash',{method:'POST',body:{paths:[items[i].abs],what}}))[0]}catch(e){x={error:String(e.message||e)}}
+        if(x&&x.trashed){ok.push(x);prog.st(i,'ok');sel.delete(items[i].abs);sel.delete(x.path);const r=data.find(d=>d.abs===items[i].abs);if(r&&nm)r.nmMb=0;else data=data.filter(d=>d.abs!==items[i].abs);draw()}
+        else{bad.push(x||{error:'Failed'});prog.st(i,'err',(x&&x.error)||'Failed')}
+        prog.pct(i+1,items.length);
+      }
+      lastTrashed=ok.map(x=>x.trashed);
+      draw();toast(ok.length?`Moved ${ok.length} to Trash${bad.length?` · ${bad.length} failed: ${bad[0].error}`:''}`:bad[0]?.error||'Nothing changed',ok.length);
+    }});
+}
+function cacheConfirm(c,mode){
+  openDlg({
+    title:(mode==='prune'?'Prune ':mode==='clean'?'Clean ':'Trash ')+c.label+'?',
+    text:(mode==='clean'?'Empties the whole uv cache. Nothing is lost; uv re-downloads packages when a tool needs them. ':c.note)+(mode==='trash'?` It moves to the Trash. Empty the Trash to free ${mb(c.mb||0)}.`:mode==='prune'?' Only removes entries no environment still uses, so it often frees almost nothing. This can take several minutes on a cache this big; keep this tab open.':' Removes every cached package. This can take several minutes; keep this tab open.'),
+    items:[h('li',{},h('span',{},c.path),h('b',{},c.mb==null?'…':mb(c.mb)))],ack:false,ok:mode==='prune'?'Prune':mode==='clean'?'Clean all':'Move to Trash',
+    onOk:async(prog)=>{
+      c.mb=null;drawCaches();prog.st(0,'run');
+      const r=await api('/api/cache',{method:'POST',body:{id:c.id,mode}});prog.st(0,r.error?'err':'ok',r.error);
+      c.mb=(await api('/api/cache-size',{method:'POST',body:{id:c.id}})).mb;drawCaches();summary();
+      const f=r.freedMb;c.result=mode==='prune'&&!r.error?(f<50?'Prune freed '+mb(Math.max(f,0))+': everything is still in use. Use Clean all to empty the cache.':'Prune freed '+mb(f)+'.'):'';drawCaches();
+      toast(r.error||(r.trashedMb?`Moved ${mb(r.trashedMb)} to Trash. Empty it to free the space.`:`Freed ${mb(r.freedMb)}`),0);
+    }});
+}
+
+let tt;
+function toast(t,canUndo){$('toast-t').textContent=t;$('undo').style.display=canUndo?'':'none';$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),12000)}
+
+/* ---------- wiring ---------- */
+$('undo').onclick=async()=>{const r=await api('/api/restore',{method:'POST',body:{items:lastTrashed}});$('toast').classList.remove('on');await load(true);if(skills.length)loadSkills();toast(r.every(x=>x.restored)?'Restored':'Some items could not be restored: '+r.find(x=>x.error).error,0)};
+$('toast-x').onclick=()=>$('toast').classList.remove('on');
+$('dlg-c').onclick=()=>$('dlg').close();
+$('trash').onclick=()=>askTrash(data.filter(r=>sel.has(r.abs)),'repo');
+$('clear').onclick=()=>{sel.clear();draw()};
+$('rescan').onclick=()=>{load(true);loadCaches(true);if(skills.length)loadSkills()};
+$('quick').onclick=()=>{$('safe').checked=true;age=90;[...$('age').children].forEach(x=>x.setAttribute('aria-pressed',+x.dataset.v===90));setTab('repos');data.filter(r=>r.idle>90&&safe(r)).forEach(r=>sel.add(r.abs));draw();toast(`Selected ${sel.size} safe repos idle 90+ days. Review them, then Move to Trash.`,0)};
+$('q').oninput=$('safe').onchange=draw;
+$('all').onchange=e=>{shown.forEach(r=>e.target.checked?sel.add(r.abs):sel.delete(r.abs));draw()};
+$('age').onclick=e=>{const b=e.target.closest('button');if(b)setAge(+b.dataset.v)};
+document.querySelectorAll('.thead [data-k]').forEach(b=>b.onclick=()=>sortBy(b.dataset.k));
+$('tab-skills').onclick=()=>setTab('skills');$('sq').oninput=$('unused').onchange=drawSkills;
+$('sapp').onclick=e=>{const b=e.target.closest('button');if(!b)return;sApp=b.dataset.v;[...$('sapp').children].forEach(x=>x.setAttribute('aria-pressed',x===b));drawSkills()};
+$('sh-name').onclick=()=>{sDir=sKey==='name'?-sDir:1;sKey='name';drawSkills()};$('sh-uses').onclick=()=>{sDir=sKey==='uses'?-sDir:1;sKey='uses';drawSkills()};$('sh-mb').onclick=()=>{sDir=sKey==='mb'?-sDir:-1;sKey='mb';drawSkills()};
+$('tab-repos').onclick=()=>setTab('repos');$('tab-caches').onclick=()=>setTab('caches');
+document.addEventListener('keydown',e=>{
+  if(e.key==='/'&&!/INPUT|SELECT/.test(document.activeElement.tagName)){e.preventDefault();setTab('repos');$('q').focus()}
+  if(e.key==='Escape'&&!$('dlg').open){if(document.activeElement===$('q'))$('q').blur();else{sel.clear();draw()}}
+});
+setInterval(summary,60000);
+load();loadCaches();
+</script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "name": "repo-audit",
+  "version": "1.0.0",
+  "description": "Find stale git repos, node_modules and tool caches, and move them to the Trash from a local page.",
+  "type": "module",
+  "bin": { "repo-audit": "server.mjs" },
+  "scripts": { "start": "node server.mjs", "test": "node test.mjs" },
+  "engines": { "node": ">=18" },
+  "os": ["darwin", "linux"]
+}
