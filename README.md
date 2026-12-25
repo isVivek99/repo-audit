@@ -17,12 +17,39 @@ PORT=5000 node server.mjs  # change the port (default 4378)
 Then open http://127.0.0.1:4378.
 
 ## How it works
-1. **Scan:** walks your folders (5 levels deep, skipping `node_modules`, caches and build folders) and treats any folder with a `.git` as a repo. Read-only.
-2. **Measure:** asks `git` for the last commit, uncommitted files, unpushed commits and remote, and `du` for sizes. Idle time is the later of the last commit and the newest file edit.
-3. **You choose:** each row shows idle time, size and risk chips. A repo with nothing uncommitted, nothing unpushed and a remote is marked safe to remove.
-4. **Trash:** removal moves items to the Trash one at a time, never `rm`. Space comes back when you empty the Trash.
 
-The full explanation, including where each number comes from and every safety check, is on the **[How it works page](https://isvivek99.github.io/repo-audit/how-it-works.html)** (also available inside the app from the **How it works** button).
+```
+ 1 Scan  ──▶  2 Measure  ──▶  3 You choose  ──▶  4 Trash
+ walk the     git + du for     idle time, size    items are moved,
+ folders      each repo        and risk chips     never deleted
+```
+
+**1. Finding repos.** The server walks the folders you start it with (your home folder by default), up to 5 levels deep. A folder that contains `.git` is a repo, and the walk does not go inside it. It skips `node_modules`, `Library`, `.cache`, `.cargo`, `.venv`, `dist`, `build` and similar, plus the Trash. Symlinks are not followed. Scanning is read-only.
+
+**2. What it measures.**
+
+| Column | Where it comes from |
+|---|---|
+| Idle | The later of the last commit date (`git log`) and the newest file edit in the working tree (3 levels deep, ignoring `node_modules` and `.git`) |
+| Size, node_modules | `du -sk` on the repo and on its `node_modules` |
+| Uncommitted | Number of lines from `git status --porcelain` |
+| Unpushed | `git rev-list --count @{u}..HEAD`, the commits not on the upstream branch |
+| No remote | `git remote get-url origin` fails, so the only copy is on this disk |
+| In a tool folder | The repo sits inside a dot-folder such as `~/.something/`, which usually means a tool installed it |
+
+A repo with nothing uncommitted, nothing unpushed and a remote is marked **safe to remove**, because a copy exists elsewhere. Anything else gets a warning chip, and the Trash dialog asks you to confirm you accept losing that work.
+
+**3. Caches and skills.** Known tool caches are listed only if the folder exists, and sizes are measured in the background because a big cache can take 20 seconds. uv is cleaned with its own `uv cache prune` or `uv cache clean`; the others are moved to the Trash. Prune only removes entries no environment uses, so it often frees little; Clean all empties the cache. Skills are the folders in `~/.claude/skills`, `~/.codex/skills` and `~/.agents/skills`. If Claude Code session logs exist, the server counts how many times each skill was called. Without them, usage shows as unknown, not zero. A folder that another install links to cannot be removed until the links go.
+
+**4. What "remove" really does.** Nothing is ever deleted with `rm`. Each item is renamed into the Trash: `~/.Trash` on macOS, and the freedesktop Trash (`~/.local/share/Trash`, with a `.trashinfo` record) on Linux, so your file manager can restore it. Items move one at a time, and each row leaves the page as soon as its move succeeds. **The disk space comes back only after you empty the Trash.** Undo works until you stop the server. If the Trash is on a different disk than the folder, the move is refused and reported.
+
+**Safety checks**
+- The server listens on `127.0.0.1` only and rejects any other Host header (blocks DNS rebinding).
+- A random per-run token must accompany every request, so another website cannot trigger a delete.
+- Only paths from the latest scan can be trashed, and the tool will not trash the repo it runs from.
+- Scanning only runs `git log`, `status`, `rev-list`, `remote`, `rev-parse` and `du`. Nothing is written until you confirm.
+
+It does not use AI, make network requests or send data anywhere. Idle time and risk chips are signals, not a verdict on what is important; the decision is yours.
 
 ## What it shows
 - **Repos:** how long each has been idle (later of last commit and last file edit), its size, its `node_modules` size, and risk chips: uncommitted files, unpushed commits, no remote, or living inside a dot-folder (`~/.something/`). A repo with none of those is marked safe to remove.
