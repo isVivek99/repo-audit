@@ -25,7 +25,7 @@ table{width:100%;border-collapse:collapse;font-size:14px;margin:10px 0}th,td{tex
 </head>
 <body>
 <main>
-<a class="back" href="/">← Back to the app</a>
+<a class="back" id="back" href="/">← Back to the app</a>
 <h1>How repo-audit works</h1>
 <p class="lead">A local page that finds what is taking disk space on your machine and moves it to the Trash. Plain Node, no AI, no network, no dependencies.</p>
 
@@ -67,5 +67,6 @@ table{width:100%;border-collapse:collapse;font-size:14px;margin:10px 0}th,td{tex
 <h2>What it does not do</h2>
 <p>It does not use AI, make network requests or send data anywhere. It does not detect whether a repo is "important": idle time and the risk chips are signals, and the decision is yours. It does not run on Windows.</p>
 </main>
+<script>if(!/^(127\.0\.0\.1|localhost)$/.test(location.hostname)){const b=document.getElementById("back");b.href="https://github.com/isVivek99/repo-audit";b.textContent="← View on GitHub"}</script>
 </body>
 </html>

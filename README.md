@@ -22,7 +22,7 @@ Then open http://127.0.0.1:4378.
 3. **You choose:** each row shows idle time, size and risk chips. A repo with nothing uncommitted, nothing unpushed and a remote is marked safe to remove.
 4. **Trash:** removal moves items to the Trash one at a time, never `rm`. Space comes back when you empty the Trash.
 
-The full explanation, including where each number comes from and every safety check, is in [how-it-works.html](how-it-works.html). Run the app and open it from the **How it works** button, or open the file in your browser.
+The full explanation, including where each number comes from and every safety check, is on the **[How it works page](https://isvivek99.github.io/repo-audit/how-it-works.html)** (also available inside the app from the **How it works** button).
 
 ## What it shows
 - **Repos:** how long each has been idle (later of last commit and last file edit), its size, its `node_modules` size, and risk chips: uncommitted files, unpushed commits, no remote, or living inside a dot-folder (`~/.something/`). A repo with none of those is marked safe to remove.
